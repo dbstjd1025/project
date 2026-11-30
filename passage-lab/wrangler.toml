@@ -1,0 +1,6 @@
+name = "passage-lab"
+main = "dist/server/index.js"
+compatibility_date = "2026-11-30"
+
+[build]
+command = "node build.mjs"

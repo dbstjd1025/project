@@ -1,0 +1,6 @@
+import test from'node:test';import assert from'node:assert/strict';import{blanks,isCorrect,sentences,status}from'./public/core.js';import{api}from'./api.js';
+test('blank sets grow monotonically',()=>{for(const text of['I am.','Small habits can make a big difference in our lives.']){let last=[];for(let l=0;l<4;l++){let now=blanks(text,l).flatMap((w,i)=>w.hidden?[i]:[]);assert(last.every(i=>now.includes(i)));last=now;}}});
+test('grading ignores allowed differences but preserves internal punctuation',()=>{assert(isCorrect('  Small   habits. ','small habits'));assert(!isCorrect("dont","don't"));assert(!isCorrect('we can','can we'));});
+test('sentences and unresolved version status',()=>{assert.equal(sentences('One sentence. Two sentences!').length,2);assert.equal(status({version:2,attempts:[{version:1,results:[{state:'wrong'}]}],complete:true}),'학습 완료');assert.equal(status({version:2,attempts:[{version:2,results:[{state:'wrong'}]}],complete:true}),'복습 필요');});
+test('missing key returns actionable 503 without network call',async()=>{let r=await api(new Request('http://localhost/api/ai',{method:'POST'}),{});assert.equal(r.status,503);assert((await r.json()).error.includes('OPENAI_API_KEY'));});
+
