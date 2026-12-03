@@ -4,7 +4,7 @@ import { api } from './api.js';
 import { vercelHandler } from './server/vercel.js';
 
 const text = 'Small habits can make a big difference in our lives. We should focus on taking one small step at a time.';
-const key = { OPENAI_API_KEY: 'test-only-placeholder' };
+const key = { GROQ_API_KEY: 'test-only-placeholder' };
 const payload = (action, extra = {}) => ({ action, text, grade: '고1', ...extra });
 const request = body => new Request('https://example.test/api/ai', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://example.test' }, body: JSON.stringify(body) });
 const upstream = output => async () => new Response(JSON.stringify({ choices: [{ finish_reason: 'stop', message: { content: JSON.stringify(output) } }] }));
@@ -13,8 +13,8 @@ const question = { type: 'mc', prompt: '지문이 권하는 행동은?', options
 test('status distinguishes a deployed route from an absent server key without leaking secrets', async () => {
   const r = await api(new Request('https://example.test/api/status'), key);
   const result = await r.json();
-  assert.equal(result.ready, true); assert.equal(result.version, '2.0');
-  assert(!JSON.stringify(result).includes(key.OPENAI_API_KEY));
+  assert.equal(result.ready, true); assert.equal(result.version, '2.1');
+  assert(!JSON.stringify(result).includes(key.GROQ_API_KEY));
 });
 test('Vercel status adapter returns the actual API JSON rather than static HTML', async () => {
   let body; const headers = {};
@@ -28,7 +28,7 @@ test('Vercel handles a parsed POST body and forwards only the server-side key', 
   const res = { setHeader() {}, end: b => body = b };
   await vercelHandler('/api/ai', key, fetcher)({ method: 'POST', headers: { host: 'example.test', origin: 'https://example.test' }, body: payload('quiz', { format: '객관식', difficulty: '기본' }) }, res);
   assert.equal(res.statusCode, 200); assert.equal(JSON.parse(body).questions[0].answer, 0);
-  assert.equal(sent.headers.Authorization, 'Bearer '+key.OPENAI_API_KEY);
+  assert.equal(sent.headers.Authorization, 'Bearer '+key.GROQ_API_KEY);
 });
 test('analysis preserves sentences and drops invented chunk boundaries and vocabulary', async () => {
   const output = { sentences: [
